@@ -118,7 +118,10 @@ export const games: Game[] = [
     description: "New game from Death Arc Studio. Details coming soon.",
     status: "Coming Soon",
     link: "",
+    poster: "/posters/peywane.png",
     fullDescription:
-      "Peywane is a new game from Death Arc Studio. Details and media are coming soon.",
+      "Peywane is a new game from Death Arc Studio. More details are coming soon.",
+    gallery: ["/posters/peywane.png", "/posters/peywane-2.png", "/posters/peywane-3.png"],
+    videos: ["https://pub-0f41f92617a344ca9cd73e0c61a67b6c.r2.dev/Videos/Peywane.mp4"],
   },
 ]

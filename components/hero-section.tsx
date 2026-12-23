@@ -1,8 +1,9 @@
 "use client"
 
 import { Fragment, useCallback, useRef, useState } from "react"
-import type { CSSProperties, KeyboardEvent } from "react"
+import type { CSSProperties, KeyboardEvent, MouseEvent as ReactMouseEvent } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { games } from "@/config/games"
 import { HeroTrailerLink } from "@/components/hero-trailer-link"
 import { useHeroSelection } from "@/components/hero-selection"
@@ -16,6 +17,7 @@ const posterSizes: Record<string, { width: number; height: number }> = {
   "spinning-tank": { width: 488, height: 1083 },
   blacksmith: { width: 610, height: 1083 },
   "the-rolling-ball": { width: 493, height: 1083 },
+  peywane: { width: 1080, height: 2400 },
 }
 
 /* Anybody 800 uppercase advance widths (em) used to fit the hero title to the copy column. */
@@ -60,7 +62,9 @@ function splitTitle(title: string): string[] {
 export function HeroSection() {
   const featured = games.find((game) => game.status === "Released" && game.link) ?? games[0]
   const selection = useHeroSelection()
+  const router = useRouter()
   const [localSelectedId, setLocalSelectedId] = useState(featured.id)
+  const [photoByGame, setPhotoByGame] = useState<Record<string, string>>({})
   const selectedId = selection?.selectedId ?? localSelectedId
   const selected = games.find((game) => game.id === selectedId) ?? featured
   const listRef = useRef<HTMLOListElement>(null)
@@ -78,16 +82,56 @@ export function HeroSection() {
 
   const playable = selected.status === "Released" && Boolean(selected.link)
   const hasTrailer = Boolean(selected.videos?.[0])
-  const poster = selected.poster
+  const galleryPhotos = selected.gallery?.length
+    ? selected.gallery
+    : selected.poster
+      ? [selected.poster]
+      : []
+  // Games with several gallery photos show a random one each time they are selected.
+  const heroPhoto = photoByGame[selected.id] ?? galleryPhotos[0]
   const size = posterSizes[selected.id] ?? { width: 488, height: 1083 }
 
   const selectGame = useCallback(
     (id: string) => {
+      const game = games.find((item) => item.id === id)
+      if (game) {
+        const photos = game.gallery?.length ? game.gallery : game.poster ? [game.poster] : []
+        if (photos.length) {
+          setPhotoByGame((prev) => {
+            const current = prev[id]
+            const pool = photos.length > 1 ? photos.filter((photo) => photo !== current) : photos
+            const choices = pool.length ? pool : photos
+            const nextPhoto = choices[Math.floor(Math.random() * choices.length)]
+            return prev[id] === nextPhoto ? prev : { ...prev, [id]: nextPhoto }
+          })
+        }
+      }
       if (selection) selection.selectGame(id)
       else setLocalSelectedId(id)
     },
     [selection],
   )
+
+  // Clicking anywhere in the stage (except its controls) opens the selected game page.
+  const handleStageClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const target = event.target as HTMLElement | null
+    if (!target) return
+    if (
+      target.closest(
+        "a, button, [role='button'], [role='link'], input, select, textarea, label, .hero__index",
+      )
+    ) {
+      return
+    }
+
+    const textSelection = window.getSelection()
+    if (textSelection && !textSelection.isCollapsed) return
+
+    router.push(`/game/${selected.id}`)
+  }
 
   const handleIndexKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
     const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"]
@@ -120,10 +164,10 @@ export function HeroSection() {
   return (
     <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="hero__backdrop" aria-hidden="true">
-        {poster && (
+        {heroPhoto && (
           <img
-            key={selected.id}
-            src={poster}
+            key={`${selected.id}-${heroPhoto}`}
+            src={heroPhoto}
             alt=""
             width={size.width}
             height={size.height}
@@ -132,7 +176,7 @@ export function HeroSection() {
         )}
       </div>
 
-      <div className="wrap hero__stage">
+      <div className="wrap hero__stage" onClick={handleStageClick}>
         <div className="hero__copy">
           <div className="hero__swap" key={selected.id}>
             <h1
@@ -195,19 +239,29 @@ export function HeroSection() {
           </ol>
         </div>
 
-        {poster ? (
-          <div className="hero__art" key={`art-${selected.id}`}>
+        {heroPhoto ? (
+          <Link
+            className="hero__art"
+            href={`/game/${selected.id}`}
+            aria-label={`View ${selected.title} game page`}
+            key={`art-${selected.id}-${heroPhoto}`}
+          >
             <img
               className="hero__art__poster"
-              src={poster}
+              src={heroPhoto}
               alt={`${selected.title} gameplay`}
               width={size.width}
               height={size.height}
               fetchPriority="high"
             />
-          </div>
+          </Link>
         ) : (
-          <div className="hero__art hero__art--placeholder" key={`art-${selected.id}`}>
+          <Link
+            className="hero__art hero__art--placeholder"
+            href={`/game/${selected.id}`}
+            aria-label={`View ${selected.title} game page`}
+            key={`art-${selected.id}`}
+          >
             <img
               className="hero__art__mark"
               src="/death-arc-mark.png"
@@ -216,7 +270,7 @@ export function HeroSection() {
               height={256}
               loading="lazy"
             />
-          </div>
+          </Link>
         )}
 
         <svg

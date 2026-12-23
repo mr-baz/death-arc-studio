@@ -517,6 +517,7 @@ html:has(dialog[open]) {
   justify-content: center;
   gap: clamp(1.5rem, 4vw, 2.25rem);
   padding-block: clamp(2rem, 5vh, 4rem);
+  cursor: pointer;
 }
 
 .hero__copy {
@@ -590,11 +591,14 @@ html:has(dialog[open]) {
 .hero__art {
   position: relative;
   z-index: 1;
+  display: block;
   flex: none;
   align-self: center;
   height: clamp(300px, 50svh, 440px);
   aspect-ratio: 324 / 721;
   margin-inline: auto;
+  color: inherit;
+  text-decoration: none;
   animation: hero-art 420ms ease-out both;
 }
 
@@ -633,6 +637,7 @@ html:has(dialog[open]) {
 .hero__index {
   align-self: center;
   width: 100%;
+  cursor: default;
 }
 
 .hero__index ol {
