@@ -1,30 +1,33 @@
-# Game portfolio landing page
+# Death Arc Studio
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+Portfolio site for Death Arc Studio — an independent game studio making arcade, strategy and tower-defense games. The site presents the full lineup of 8 games with a detail page and trailer for each.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/mrbaz1997-6668s-projects/v0-game-portfolio-landing-page)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/projects/ZWhLduuf9Bu)
+Live at **[deatharc.com](https://deatharc.com)**.
 
-## Overview
+## Stack
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+- Next.js 16 (App Router), React 19, Tailwind CSS v4
+- Static export (`output: 'export'`) into `out/`
+- Cloudflare Workers static assets (`wrangler.jsonc`, assets-only Worker `death-arc`)
+- pnpm 10
+
+## Development
+
+```bash
+pnpm install
+pnpm dev
+pnpm build
+pnpm typecheck
+```
+
+## Project layout
+
+- `app/` — routes, root layout, fonts and the design system (`app/globals.css`)
+- `app/game/[id]/` — statically prerendered game detail pages
+- `components/` — header, hero slider, lineup, showreel, footer and trailer players
+- `config/games.ts` — single source of truth for the game catalog
+- `public/` — posters, studio marks and self-hosted fonts
 
 ## Deployment
 
-Your project is live at:
-
-**[https://vercel.com/mrbaz1997-6668s-projects/v0-game-portfolio-landing-page](https://vercel.com/mrbaz1997-6668s-projects/v0-game-portfolio-landing-page)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/projects/ZWhLduuf9Bu](https://v0.app/chat/projects/ZWhLduuf9Bu)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+Pushes to `main` are built with `pnpm run build` and deployed as the `death-arc` Cloudflare Worker serving `out/`. `.github/workflows/nextjs.yml` can also publish the static export to GitHub Pages.
