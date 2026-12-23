@@ -1,48 +1,68 @@
 import Link from "next/link"
+import { BrandMark, PlayRing } from "@/components/icons"
 
-export function Header() {
+interface HeaderProps {
+  active?: "home" | "games"
+  overlay?: boolean
+}
+
+const playStoreUrl = "https://play.google.com/store/apps/details?id=com.DeathArc.TicTacToe2"
+
+export function Header({ active, overlay = false }: HeaderProps) {
+  const home = overlay
+
   return (
-    <header className="pt-6">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <Link
-          href="/"
-          className="group flex min-h-11 min-w-0 items-center gap-3"
-          aria-label="Death Arc Studio home"
-        >
-          <img
-            src="/placeholder-logo.png"
-            alt=""
-            width={44}
-            height={44}
-            className="h-[40px] w-[40px] shrink-0 sm:h-[44px] sm:w-[44px]"
-          />
-          <span
-            className="ts-title text-xl transition-colors group-hover:text-accent sm:text-3xl"
-            translate="no"
+    <header className={overlay ? "site-header" : "site-header site-header--page"}>
+      <div className="wrap">
+        <div className="site-header__bar">
+          <Link href="/" className="brand" aria-label="Death Arc Studio home">
+            <BrandMark className="brand-mark" />
+            <span className="brand-word" translate="no">
+              Death Arc
+            </span>
+            <span className="brand-sub" aria-hidden="true">
+              Studio
+            </span>
+          </Link>
+
+          <nav className="site-nav" aria-label="Main">
+            <ul>
+              <li className="site-nav__home">
+                <Link
+                  href="/"
+                  data-active={active === "home" ? "true" : undefined}
+                  aria-current={active === "home" ? "page" : undefined}
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={home ? "#games" : "/#games"}
+                  data-active={active === "games" ? "true" : undefined}
+                >
+                  Games
+                </a>
+              </li>
+              <li>
+                <a href={home ? "#studio" : "/#studio"}>Studio</a>
+              </li>
+              <li className="site-nav__contact">
+                <a href={home ? "#contact" : "/#contact"}>Contact</a>
+              </li>
+            </ul>
+          </nav>
+
+          <a
+            className="site-header__action"
+            href={playStoreUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Get Tic Tac Toe 2 on Google Play"
           >
-            Death Arc Studio
-          </span>
-        </Link>
-        <nav aria-label="Main" className="shrink-0">
-          <ul className="flex items-center gap-4 text-base sm:gap-8 sm:text-lg">
-            <li>
-              <a
-                href="#games"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-accent"
-              >
-                Games
-              </a>
-            </li>
-            <li>
-              <a
-                href="#about"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-accent"
-              >
-                About
-              </a>
-            </li>
-          </ul>
-        </nav>
+            <PlayRing />
+          </a>
+        </div>
       </div>
     </header>
   )

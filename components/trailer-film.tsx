@@ -1,12 +1,13 @@
 "use client"
 
 import { useRef, useState } from "react"
+import { PlayRing } from "@/components/icons"
 
 interface TrailerFilmProps {
   src: string
   poster?: string
   title: string
-  variant?: "portrait" | "stage" | "detail"
+  variant?: "portrait" | "detail"
 }
 
 type FilmStatus = "idle" | "loading" | "playing" | "error"
@@ -19,14 +20,23 @@ export function TrailerFilm({ src, poster, title, variant = "detail" }: TrailerF
     const video = videoRef.current
     if (!video || status === "loading") return
     setStatus("loading")
-    video.play().catch(() => setStatus("error"))
+    const attempt = video.play()
+    if (attempt) {
+      attempt
+        .then(() => setStatus("playing"))
+        .catch(() => setStatus("error"))
+    }
   }
 
-  const variantClass =
-    variant === "portrait" ? "film--portrait" : variant === "stage" ? "film--stage" : "film--detail"
+  const label =
+    status === "error"
+      ? "Trailer unavailable"
+      : status === "loading"
+        ? "Loading trailer…"
+        : "Play trailer"
 
   return (
-    <figure className={`film ${variantClass}`}>
+    <figure className={`film film--${variant}`}>
       <video
         ref={videoRef}
         src={src}
@@ -41,21 +51,24 @@ export function TrailerFilm({ src, poster, title, variant = "detail" }: TrailerF
       >
         Your browser cannot play this video. <a href={src}>Download the trailer</a>.
       </video>
+
       {status !== "playing" && (
-        <button
-          type="button"
-          className="ts-button film-play"
-          onClick={play}
-          disabled={status === "loading" || status === "error"}
-        >
-          <span>
-            {status === "error"
-              ? "Trailer unavailable"
-              : status === "loading"
-                ? "Loading trailer…"
-                : "Play trailer"}
-          </span>
-        </button>
+        <div className="film__veil">
+          <button
+            type="button"
+            className="play-link"
+            onClick={play}
+            disabled={status === "loading" || status === "error"}
+          >
+            <PlayRing />
+            <span>{label}</span>
+          </button>
+          {status === "error" && (
+            <a className="film__fallback" href={src} target="_blank" rel="noopener noreferrer">
+              Open trailer file
+            </a>
+          )}
+        </div>
       )}
     </figure>
   )

@@ -5,23 +5,24 @@ import { Suspense } from "react"
 import "./fonts.css"
 import "./globals.css"
 
+const description =
+  "Death Arc Studio is an independent game studio making arcade, strategy and tower-defense games. Tic Tac Toe 2 and Lastbit are out now; six more games are on the way."
+
 export const metadata: Metadata = {
-  title: "Death Arc Studio — Games",
-  description:
-    "Death Arc Studio makes arcade, strategy and tower-defense games. Tic Tac Toe 2 is out now on Google Play; more games are on the way.",
+  metadataBase: new URL("https://deatharc.com"),
+  title: "Death Arc Studio — Arcade, strategy and tower-defense games",
+  description,
   generator: "Death Arc Studio",
   openGraph: {
-    title: "Death Arc Studio — Games",
-    description:
-      "Arcade, strategy and tower-defense games. Tic Tac Toe 2 is out now on Google Play.",
+    title: "Death Arc Studio",
+    description,
     type: "website",
-    images: [{ url: "/posters/tic-tac-toe-2.jpg", width: 324, height: 720, alt: "Tic Tac Toe 2 gameplay" }],
+    images: [{ url: "/posters/tic-tac-toe-2.jpg", width: 324, height: 721, alt: "Tic Tac Toe 2 gameplay" }],
   },
   twitter: {
     card: "summary",
-    title: "Death Arc Studio — Games",
-    description:
-      "Arcade, strategy and tower-defense games. Tic Tac Toe 2 is out now on Google Play.",
+    title: "Death Arc Studio",
+    description,
     images: ["/posters/tic-tac-toe-2.jpg"],
   },
   icons: {
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0b1220",
+  themeColor: "#192229",
   colorScheme: "dark",
 }
 
