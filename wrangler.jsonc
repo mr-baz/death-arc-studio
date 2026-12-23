@@ -1,15 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "death-arc",
-  "main": "worker.js",
   "compatibility_date": "2026-12-17",
   "observability": {
     "enabled": true
   },
-  "r2_buckets": [
-    {
-      "binding": "my_bucket",
-      "bucket_name": "death-arc"
-    }
-  ]
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
 }
