@@ -1,3 +1,6 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { BrandMark, PlayRing } from "@/components/icons"
 
@@ -10,9 +13,25 @@ const playStoreUrl = "https://play.google.com/store/apps/details?id=com.DeathArc
 
 export function Header({ active, overlay = false }: HeaderProps) {
   const home = overlay
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 12)
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [])
+
+  const headerClass = [
+    "site-header",
+    overlay ? "site-header--overlay" : "site-header--page",
+    scrolled ? "is-scrolled" : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   return (
-    <header className={overlay ? "site-header" : "site-header site-header--page"}>
+    <header className={headerClass}>
       <div className="wrap">
         <div className="site-header__bar">
           <Link href="/" className="brand" aria-label="Death Arc Studio home">

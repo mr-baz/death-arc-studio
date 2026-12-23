@@ -250,16 +250,22 @@ html:has(dialog[open]) {
 /* ------------------------------------------------------------------ */
 
 .site-header {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto 0;
-  z-index: 40;
+  z-index: 60;
   color: var(--text);
+  background: transparent;
+  transition: background-color 220ms ease-out;
+}
+
+.site-header.is-scrolled {
+  background: rgba(20, 27, 35, 0.95);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .site-header--page {
-  position: relative;
-  border-bottom: 1px solid var(--line-soft);
-  background: var(--ink);
+  background: var(--ink-deep);
 }
 
 .site-header__bar {
@@ -271,8 +277,10 @@ html:has(dialog[open]) {
   border-bottom: 1px solid var(--line-soft);
 }
 
-.site-header--page .site-header__bar {
-  border-bottom: 0;
+#games,
+#studio,
+#contact {
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
 .brand {
@@ -288,14 +296,14 @@ html:has(dialog[open]) {
 
 .brand-mark {
   flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
-  color: var(--accent);
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
   transition: transform 220ms ease-out;
 }
 
 .brand:hover .brand-mark {
-  transform: rotate(90deg);
+  transform: scale(1.06);
 }
 
 .brand-word {
@@ -402,6 +410,11 @@ html:has(dialog[open]) {
     gap: 0.5rem;
   }
 
+  .brand-mark {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
   .brand-word {
     font-size: 0.9375rem;
   }
@@ -459,6 +472,7 @@ html:has(dialog[open]) {
   object-fit: cover;
   filter: blur(26px) saturate(1.1) brightness(0.46);
   transform: scale(1.18);
+  animation: hero-fade 600ms ease-out both;
 }
 
 .hero__backdrop::after {
@@ -488,7 +502,8 @@ html:has(dialog[open]) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 2.25rem;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 2.25rem);
   padding-block: clamp(2rem, 5vh, 4rem);
 }
 
@@ -498,10 +513,48 @@ html:has(dialog[open]) {
   flex: 1 1 auto;
   min-width: 0;
   max-width: 56rem;
+  container-type: inline-size;
 }
 
+.hero__swap {
+  animation: hero-swap 320ms ease-out both;
+}
+
+@keyframes hero-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-art {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Fit the display title to the copy column: --title-em is the widest line's em width. */
 .hero__title {
-  font-size: clamp(3.1rem, 16vw, 5.5rem);
+  font-size: clamp(2rem, calc(90vw / var(--title-em, 4)), 5.5rem);
+  font-size: clamp(2rem, calc(98cqw / var(--title-em, 4)), 5.5rem);
   color: #fff;
 }
 
@@ -530,6 +583,7 @@ html:has(dialog[open]) {
   height: clamp(300px, 50svh, 440px);
   aspect-ratio: 324 / 721;
   margin-inline: auto;
+  animation: hero-art 420ms ease-out both;
 }
 
 .hero__art img {
@@ -547,9 +601,92 @@ html:has(dialog[open]) {
   mask-composite: intersect;
 }
 
-/* Vertical game index on the right edge, as in the reference slider rail. */
+/* Game index: horizontal selector below 768px, vertical rail on the right from 768px. */
 .hero__index {
-  display: none;
+  align-self: center;
+  width: 100%;
+}
+
+.hero__index ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__index li {
+  display: flex;
+}
+
+.hero__index button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.75rem;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(243, 246, 248, 0.52);
+  cursor: pointer;
+  transition: color 180ms ease-out;
+}
+
+.hero__index button:hover,
+.hero__index button:focus-visible {
+  color: #fff;
+}
+
+.hero__index li[data-active="true"] button {
+  color: #fff;
+  font-family: "Anybody", "Familjen Grotesk", system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.hero__index li[data-active="true"] button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.15rem;
+  width: 1.25rem;
+  height: 2px;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 349px) {
+  .hero__index ol {
+    gap: 0.1rem;
+  }
+
+  .hero__index button {
+    min-width: 2rem;
+    padding: 0 0.15rem;
+  }
+}
+
+.hero__announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .hero__doodle {
@@ -622,24 +759,14 @@ html:has(dialog[open]) {
   }
 
   .hero__title {
-    font-size: clamp(4rem, 9.5vw, 6.2rem);
+    font-size: clamp(2rem, calc(54vw / var(--title-em, 4)), 6.2rem);
+    font-size: clamp(2rem, calc(98cqw / var(--title-em, 4)), 6.2rem);
   }
 
   .hero__art {
     height: clamp(260px, 46svh, 420px);
     margin-inline: 0;
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero__title {
-    font-size: clamp(5rem, 10.4vw, 9.6rem);
-  }
-
-  .hero__art {
-    height: clamp(340px, 64svh, 620px);
-    margin-right: clamp(7rem, 19vw, 17rem);
-    margin-left: clamp(0rem, 1.5vw, 1.5rem);
+    margin-right: clamp(3rem, 6vw, 4rem);
   }
 
   .hero__index {
@@ -649,57 +776,58 @@ html:has(dialog[open]) {
     right: clamp(1.25rem, 4.5vw, 4rem);
     top: 50%;
     transform: translateY(-50%);
+    width: auto;
+    align-self: auto;
   }
 
   .hero__index ol {
-    display: flex;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: flex-end;
+    justify-content: flex-start;
     gap: 0.1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
-  .hero__index a {
-    position: relative;
-    display: flex;
-    align-items: center;
+  .hero__index button {
     justify-content: flex-end;
     min-width: 2.75rem;
     min-height: 1.9rem;
-    padding-block: 0.15rem;
+    padding: 0.15rem 0;
     font-size: 0.625rem;
-    font-weight: 600;
     letter-spacing: 0.1em;
-    font-variant-numeric: tabular-nums;
-    color: rgba(243, 246, 248, 0.42);
-    text-decoration: none;
-    transition: color 180ms ease-out;
   }
 
-  .hero__index a:hover,
-  .hero__index a:focus-visible {
-    color: #fff;
-  }
-
-  .hero__index li[data-active="true"] a {
+  .hero__index li[data-active="true"] button {
     min-height: 2.2rem;
-    font-family: "Anybody", "Familjen Grotesk", system-ui, sans-serif;
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-size: 1.35rem;
     letter-spacing: 0.01em;
-    color: #fff;
   }
 
-  .hero__index li[data-active="true"] a::after {
-    content: "";
-    position: absolute;
+  .hero__index li[data-active="true"] button::after {
     left: calc(100% + 0.75rem);
     top: 50%;
+    bottom: auto;
     width: clamp(1.5rem, 2.4vw, 2.5rem);
     height: 1px;
     background: rgba(255, 255, 255, 0.7);
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero__title {
+    font-size: clamp(2rem, calc(40vw / var(--title-em, 4)), 9.6rem);
+    font-size: clamp(2rem, calc(98cqw / var(--title-em, 4)), 9.6rem);
+  }
+
+  .hero__art {
+    height: clamp(340px, 64svh, 620px);
+    margin-right: clamp(7rem, 19vw, 17rem);
+    margin-left: clamp(0rem, 1.5vw, 1.5rem);
+  }
+
+  .hero__index li[data-active="true"] button {
+    font-size: 1.5rem;
   }
 
   .hero__doodle {
@@ -1342,6 +1470,7 @@ html:has(dialog[open]) {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  padding-top: var(--header-h);
   background: var(--ink);
 }
 

@@ -1,85 +1,202 @@
+"use client"
+
+import { Fragment, useCallback, useRef, useState } from "react"
+import type { CSSProperties, KeyboardEvent } from "react"
 import Link from "next/link"
 import { games } from "@/config/games"
 import { HeroTrailerLink } from "@/components/hero-trailer-link"
 
+const posterSizes: Record<string, { width: number; height: number }> = {
+  spacy: { width: 500, height: 1083 },
+  "tic-tac-toe-2": { width: 324, height: 721 },
+  lastbit: { width: 1280, height: 563 },
+  "snake-tower": { width: 867, height: 1083 },
+  rushtaurant: { width: 488, height: 1083 },
+  "spinning-tank": { width: 488, height: 1083 },
+  blacksmith: { width: 610, height: 1083 },
+  "the-rolling-ball": { width: 493, height: 1083 },
+}
+
+/* Anybody 800 uppercase advance widths (em) used to fit the hero title to the copy column. */
+const GLYPH_WIDTHS: Record<string, number> = {
+  A: 0.761, B: 0.71, C: 0.706, D: 0.703, E: 0.593, F: 0.552, G: 0.729, H: 0.721,
+  I: 0.331, J: 0.7, K: 0.673, L: 0.538, M: 0.963, N: 0.831, O: 0.729, P: 0.676,
+  Q: 0.731, R: 0.696, S: 0.711, T: 0.668, U: 0.731, V: 0.724, W: 1.068, X: 0.726,
+  Y: 0.741, Z: 0.61, "0": 0.64, "1": 0.603, "2": 0.654, "3": 0.654, "4": 0.647,
+  "5": 0.646, "6": 0.652, "7": 0.585, "8": 0.643, "9": 0.653, " ": 0.26,
+}
+
+function lineWidthEm(line: string): number {
+  let total = 0
+  for (const char of line.toUpperCase()) {
+    total += GLYPH_WIDTHS[char] ?? 0.68
+  }
+  return total
+}
+
+/* Split a title into at most two word-balanced lines. */
+function splitTitle(title: string): string[] {
+  const words = title.trim().split(/\s+/)
+  if (words.length < 2) return [title]
+
+  let best = [title]
+  let bestScore = Number.POSITIVE_INFINITY
+
+  for (let i = 1; i < words.length; i++) {
+    const first = words.slice(0, i).join(" ")
+    const second = words.slice(i).join(" ")
+    const score =
+      Math.max(first.length, second.length) + Math.abs(first.length - second.length) * 0.25
+    if (score < bestScore) {
+      bestScore = score
+      best = [first, second]
+    }
+  }
+
+  return best
+}
+
 export function HeroSection() {
-  const featured = games.find((game) => game.status === "Released" && game.link)
-  if (!featured) return null
+  const featured = games.find((game) => game.status === "Released" && game.link) ?? games[0]
+  const [selectedId, setSelectedId] = useState(featured.id)
+  const selected = games.find((game) => game.id === selectedId) ?? featured
+  const listRef = useRef<HTMLOListElement>(null)
 
   const released = games.filter((game) => game.status === "Released")
   const comingSoon = games.filter((game) => game.status === "Coming Soon")
-  const progress = Math.round((released.length / games.length) * 100)
+  const selectedIndex = Math.max(
+    0,
+    games.findIndex((game) => game.id === selected.id),
+  )
+  const progress = Math.round(((selectedIndex + 1) / games.length) * 100)
 
-  const words = featured.title.split(" ")
-  const mid = Math.ceil(words.length / 2)
-  const firstLine = words.slice(0, mid).join(" ")
-  const secondLine = words.slice(mid).join(" ")
+  const titleLines = splitTitle(selected.title)
+  const titleEm = Math.max(...titleLines.map(lineWidthEm))
+
+  const playable = selected.status === "Released" && Boolean(selected.link)
+  const hasTrailer = Boolean(selected.videos?.[0])
+  const poster = selected.poster
+  const size = posterSizes[selected.id] ?? { width: 488, height: 1083 }
+
+  const selectGame = useCallback((id: string) => setSelectedId(id), [])
+
+  const handleIndexKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
+    const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"]
+    if (!keys.includes(event.key)) return
+
+    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>("button")
+    if (!buttons?.length) return
+
+    const current = Array.from(buttons).findIndex((button) => button === document.activeElement)
+    if (current < 0) return
+
+    event.preventDefault()
+    let next = current
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      next = (current + 1) % buttons.length
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      next = (current - 1 + buttons.length) % buttons.length
+    } else if (event.key === "Home") {
+      next = 0
+    } else if (event.key === "End") {
+      next = buttons.length - 1
+    }
+
+    const nextButton = buttons[next]
+    nextButton.focus()
+    const nextId = nextButton.dataset.gameId
+    if (nextId) selectGame(nextId)
+  }
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      {featured.poster && (
+      {poster && (
         <div className="hero__backdrop" aria-hidden="true">
-          <img src={featured.poster} alt="" width={324} height={721} fetchPriority="high" />
+          <img
+            key={selected.id}
+            src={poster}
+            alt=""
+            width={size.width}
+            height={size.height}
+            fetchPriority="high"
+          />
         </div>
       )}
 
       <div className="wrap hero__stage">
         <div className="hero__copy">
-          <h1 id="hero-title" className="display hero__title" translate="no">
-            {firstLine}
-            {secondLine && (
-              <>
-                <br />
-                {secondLine}
-              </>
-            )}
-          </h1>
-          <p className="hero__lead">{featured.description}</p>
-          <div className="hero__actions">
-            {featured.link && (
-              <a
-                className="cta-link"
-                href={featured.link}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Get it on Google Play <span className="cta-link__arrow" aria-hidden="true">→</span>
-              </a>
-            )}
-            <HeroTrailerLink game={featured} />
+          <div className="hero__swap" key={selected.id}>
+            <h1
+              id="hero-title"
+              className="display hero__title"
+              style={{ "--title-em": titleEm } as CSSProperties}
+              translate="no"
+            >
+              {titleLines.map((line, index) => (
+                <Fragment key={`${selected.id}-${index}`}>
+                  {line}
+                  {index < titleLines.length - 1 && (
+                    <>
+                      {" "}
+                      <br />
+                    </>
+                  )}
+                </Fragment>
+              ))}
+            </h1>
+            <p className="hero__lead">{selected.description}</p>
+            <div className="hero__actions">
+              {playable && selected.link ? (
+                <a
+                  className="cta-link"
+                  href={selected.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Get it on Google Play <span className="cta-link__arrow" aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <Link className="cta-link" href={`/game/${selected.id}`}>
+                  View game <span className="cta-link__arrow" aria-hidden="true">→</span>
+                </Link>
+              )}
+              {hasTrailer && <HeroTrailerLink game={selected} />}
+            </div>
           </div>
         </div>
 
-        {featured.poster && (
-          <div className="hero__art">
-            <img
-              src={featured.poster}
-              alt={`${featured.title} gameplay`}
-              width={324}
-              height={721}
-              fetchPriority="high"
-            />
-          </div>
-        )}
-
-        <nav className="hero__index" aria-label="All games">
-          <ol>
+        <div className="hero__index">
+          <ol ref={listRef} onKeyDown={handleIndexKeyDown} aria-label="Choose a game">
             {games.map((game, index) => {
-              const active = game.id === featured.id
+              const active = game.id === selected.id
               return (
                 <li key={game.id} data-active={active ? "true" : undefined}>
-                  <Link
-                    href={`/game/${game.id}`}
+                  <button
+                    type="button"
+                    data-game-id={game.id}
+                    aria-pressed={active}
                     aria-label={`${game.title} — ${game.status}`}
-                    aria-current={active ? "true" : undefined}
+                    onClick={() => selectGame(game.id)}
                   >
                     <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                  </Link>
+                  </button>
                 </li>
               )
             })}
           </ol>
-        </nav>
+        </div>
+
+        {poster && (
+          <div className="hero__art" key={`art-${selected.id}`}>
+            <img
+              src={poster}
+              alt={`${selected.title} gameplay`}
+              width={size.width}
+              height={size.height}
+              fetchPriority="high"
+            />
+          </div>
+        )}
 
         <svg
           className="hero__doodle hero__doodle--triangle"
@@ -116,21 +233,30 @@ export function HeroSection() {
       </div>
 
       <div className="wrap hero__info">
+        <p className="hero__announce" role="status" aria-live="polite">
+          Showing {selected.title} — {selected.status}
+        </p>
+
         <div className="hero__cols">
           <div className="hero__col">
             <p>
-              Out now on Google Play: {featured.description} Play against the AI or with friends.
+              {playable ? "Out now on Google Play. " : `${selected.status}. `}
+              {selected.description}
             </p>
-            {featured.link && (
+            {playable && selected.link ? (
               <a
                 className="link-arrow"
-                href={featured.link}
+                href={selected.link}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Get it on Google Play{" "}
                 <span className="link-arrow__arrow" aria-hidden="true">→</span>
               </a>
+            ) : (
+              <Link className="link-arrow" href={`/game/${selected.id}`}>
+                View game <span className="link-arrow__arrow" aria-hidden="true">→</span>
+              </Link>
             )}
           </div>
           <div className="hero__col">
@@ -155,7 +281,7 @@ export function HeroSection() {
         <div
           className="hero__progress"
           role="img"
-          aria-label={`${released.length} of ${games.length} games released`}
+          aria-label={`Game ${selectedIndex + 1} of ${games.length}: ${selected.title}`}
         >
           <span style={{ width: `${progress}%` }} />
         </div>

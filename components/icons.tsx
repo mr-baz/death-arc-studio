@@ -15,23 +15,17 @@ export function PlayRing({ className }: { className?: string }) {
   )
 }
 
+/* Company icon: cropped Death Arc Studio emblem with transparent background. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg
+    <img
       className={className}
-      viewBox="0 0 24 24"
-      width="24"
-      height="24"
-      fill="none"
+      src="/death-arc-mark.png"
+      alt=""
+      width={256}
+      height={256}
       aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12 1.5 22.5 12 12 22.5 1.5 12 12 1.5Zm0 7.85L6.35 12l5.65 5.65L17.65 12 12 9.35Z"
-        fill="currentColor"
-      />
-    </svg>
+      draggable={false}
+    />
   )
 }
