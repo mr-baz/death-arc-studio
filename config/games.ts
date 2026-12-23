@@ -115,12 +115,20 @@ export const games: Game[] = [
   {
     id: "peywane",
     title: "Peywane",
-    description: "New game from Death Arc Studio. Details coming soon.",
+    description:
+      "A word game built around the Sorani Kurdish language, where every puzzle is an opportunity to discover words, challenge your mind, and connect with Kurdish culture.",
     status: "Coming Soon",
     link: "",
     poster: "/posters/peywane.png",
-    fullDescription:
-      "Peywane is a new game from Death Arc Studio. More details are coming soon.",
+    fullDescription: `Peywane (پەیوانە) is a Kurdish word game developed by Death Arc Studio, designed to bring the joy of word puzzles and the richness of the Sorani Kurdish language together.
+
+Discover hidden words, connect letters, solve challenging word puzzles, complete quizzes, and take on Wordle-inspired challenges. Each game mode offers a different way to test your vocabulary, sharpen your thinking, and enjoy the language through play.
+
+Beyond the puzzles, Peywane celebrates Kurdish identity and heritage. Its themed journey explores the world of Kurdish geography, culture, history, notable figures, literature, and legends, turning each stage into an opportunity to discover something new.
+
+Whether you are a fluent Kurdish speaker, someone who wants to strengthen their vocabulary, or simply curious about the language, Peywane offers a playful way to engage with Kurdish words and culture.
+
+Play with words. Discover a language. Connect with a culture.`,
     gallery: ["/posters/peywane.png", "/posters/peywane-2.png", "/posters/peywane-3.png"],
     videos: ["https://pub-0f41f92617a344ca9cd73e0c61a67b6c.r2.dev/Videos/Peywane.mp4"],
   },

@@ -1,12 +1,14 @@
 "use client"
 
-import { Fragment, useCallback, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import type { CSSProperties, KeyboardEvent, MouseEvent as ReactMouseEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { games } from "@/config/games"
 import { HeroTrailerLink } from "@/components/hero-trailer-link"
 import { useHeroSelection } from "@/components/hero-selection"
+
+const AUTO_ADVANCE_MS = 15000
 
 const posterSizes: Record<string, { width: number; height: number }> = {
   spacy: { width: 500, height: 1083 },
@@ -65,6 +67,7 @@ export function HeroSection() {
   const router = useRouter()
   const [localSelectedId, setLocalSelectedId] = useState(featured.id)
   const [photoByGame, setPhotoByGame] = useState<Record<string, string>>({})
+  const [timerResetKey, setTimerResetKey] = useState(0)
   const selectedId = selection?.selectedId ?? localSelectedId
   const selected = games.find((game) => game.id === selectedId) ?? featured
   const listRef = useRef<HTMLOListElement>(null)
@@ -106,11 +109,64 @@ export function HeroSection() {
           })
         }
       }
+      setTimerResetKey((key) => key + 1)
       if (selection) selection.selectGame(id)
       else setLocalSelectedId(id)
     },
     [selection],
   )
+
+  // Advance to the next game every 15s. Any selection, mount or Back/bfcache
+  // restore restarts the countdown; dialogs, hidden tabs and reduced motion pause it.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    let timer = 0
+    let blocked = false
+
+    const schedule = (delay = AUTO_ADVANCE_MS) => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(tick, delay)
+    }
+
+    const tick = () => {
+      if (document.querySelector("dialog[open]") || document.hidden) {
+        blocked = true
+        schedule(1000)
+        return
+      }
+      if (blocked) {
+        blocked = false
+        schedule()
+        return
+      }
+
+      const currentIndex = games.findIndex((game) => game.id === selectedId)
+      const next = games[(currentIndex + 1) % games.length]
+      if (next) selectGame(next.id)
+    }
+
+    schedule()
+
+    const onPageShow = () => {
+      blocked = false
+      schedule()
+    }
+    const onVisibility = () => {
+      if (!document.hidden) {
+        blocked = false
+        schedule()
+      }
+    }
+
+    window.addEventListener("pageshow", onPageShow)
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("pageshow", onPageShow)
+      document.removeEventListener("visibilitychange", onVisibility)
+    }
+  }, [selectedId, selectGame, timerResetKey])
 
   // Clicking anywhere in the stage (except its controls) opens the selected game page.
   const handleStageClick = (event: ReactMouseEvent<HTMLDivElement>) => {

@@ -58,7 +58,17 @@ export default function GamePageClient({ game }: GamePageClientProps) {
 
               <div className="detail__about">
                 <p className="eyebrow">About {game.title}</p>
-                <p className="detail__body">{game.fullDescription || game.description}</p>
+                {game.fullDescription ? (
+                  game.fullDescription
+                    .split(/\n\s*\n/)
+                    .map((paragraph, index) => (
+                      <p key={index} className="detail__body">
+                        {paragraph}
+                      </p>
+                    ))
+                ) : (
+                  <p className="detail__body">{game.description}</p>
+                )}
               </div>
 
               {playable && game.link && (
