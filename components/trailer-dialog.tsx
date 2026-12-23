@@ -14,13 +14,15 @@ export function TrailerDialog({ game, onClose }: TrailerDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const trailer = game.videos?.[0]
-  const [status, setStatus] = useState<PlayerStatus>(trailer ? "loading" : "error")
+  const [status, setStatus] = useState<PlayerStatus>(trailer ? "loading" : "idle")
 
   useEffect(() => {
     const dialog = dialogRef.current
-    const video = videoRef.current
-    if (!dialog || !video) return
+    if (!dialog) return
     if (!dialog.open) dialog.showModal()
+
+    const video = videoRef.current
+    if (!video) return
 
     const attempt = video.play()
     if (attempt) {
@@ -59,8 +61,8 @@ export function TrailerDialog({ game, onClose }: TrailerDialogProps) {
           </button>
         </div>
 
-        <div className="trailer-dialog__media">
-          {trailer ? (
+        {trailer ? (
+          <div className="trailer-dialog__media">
             <video
               ref={videoRef}
               src={trailer}
@@ -72,25 +74,27 @@ export function TrailerDialog({ game, onClose }: TrailerDialogProps) {
               onError={() => setStatus("error")}
               aria-label={`${game.title} gameplay trailer`}
             />
-          ) : null}
 
-          {status === "loading" && (
-            <p className="trailer-dialog__status" role="status">
-              Loading trailer…
-            </p>
-          )}
+            {status === "loading" && (
+              <p className="trailer-dialog__status" role="status">
+                Loading trailer…
+              </p>
+            )}
 
-          {status === "error" && (
-            <div className="trailer-dialog__status trailer-dialog__status--error" role="alert">
-              <p>Trailer unavailable right now.</p>
-              {trailer && (
+            {status === "error" && (
+              <div className="trailer-dialog__status trailer-dialog__status--error" role="alert">
+                <p>Trailer unavailable right now.</p>
                 <a className="link-arrow" href={trailer} target="_blank" rel="noopener noreferrer">
                   Open trailer file
                 </a>
-              )}
-            </div>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="trailer-dialog__media trailer-dialog__media--empty">
+            <p className="trailer-dialog__empty">{game.title} trailer coming soon.</p>
+          </div>
+        )}
       </div>
     </dialog>
   )

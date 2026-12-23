@@ -112,4 +112,13 @@ export const games: Game[] = [
     gallery: ["/posters/the-rolling-ball.jpg"],
     videos: ["https://pub-0f41f92617a344ca9cd73e0c61a67b6c.r2.dev/Videos/BallRecord.mp4"],
   },
+  {
+    id: "peywane",
+    title: "Peywane",
+    description: "New game from Death Arc Studio. Details coming soon.",
+    status: "Coming Soon",
+    link: "",
+    fullDescription:
+      "Peywane is a new game from Death Arc Studio. Details and media are coming soon.",
+  },
 ]

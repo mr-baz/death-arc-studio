@@ -1,6 +1,6 @@
 # Death Arc Studio
 
-Portfolio site for Death Arc Studio — an independent game studio making arcade, strategy and tower-defense games. The site presents the full lineup of 8 games with a detail page and trailer for each.
+Portfolio site for Death Arc Studio — an independent game studio making arcade, strategy and tower-defense games. The site presents the full lineup of 9 games with a detail page and trailer for each.
 
 Live at **[deatharc.com](https://deatharc.com)**.
 

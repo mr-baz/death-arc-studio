@@ -5,6 +5,7 @@ import type { CSSProperties, KeyboardEvent } from "react"
 import Link from "next/link"
 import { games } from "@/config/games"
 import { HeroTrailerLink } from "@/components/hero-trailer-link"
+import { useHeroSelection } from "@/components/hero-selection"
 
 const posterSizes: Record<string, { width: number; height: number }> = {
   spacy: { width: 500, height: 1083 },
@@ -58,7 +59,9 @@ function splitTitle(title: string): string[] {
 
 export function HeroSection() {
   const featured = games.find((game) => game.status === "Released" && game.link) ?? games[0]
-  const [selectedId, setSelectedId] = useState(featured.id)
+  const selection = useHeroSelection()
+  const [localSelectedId, setLocalSelectedId] = useState(featured.id)
+  const selectedId = selection?.selectedId ?? localSelectedId
   const selected = games.find((game) => game.id === selectedId) ?? featured
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -78,7 +81,13 @@ export function HeroSection() {
   const poster = selected.poster
   const size = posterSizes[selected.id] ?? { width: 488, height: 1083 }
 
-  const selectGame = useCallback((id: string) => setSelectedId(id), [])
+  const selectGame = useCallback(
+    (id: string) => {
+      if (selection) selection.selectGame(id)
+      else setLocalSelectedId(id)
+    },
+    [selection],
+  )
 
   const handleIndexKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
     const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"]
@@ -110,8 +119,8 @@ export function HeroSection() {
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      {poster && (
-        <div className="hero__backdrop" aria-hidden="true">
+      <div className="hero__backdrop" aria-hidden="true">
+        {poster && (
           <img
             key={selected.id}
             src={poster}
@@ -120,8 +129,8 @@ export function HeroSection() {
             height={size.height}
             fetchPriority="high"
           />
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="wrap hero__stage">
         <div className="hero__copy">
@@ -186,14 +195,26 @@ export function HeroSection() {
           </ol>
         </div>
 
-        {poster && (
+        {poster ? (
           <div className="hero__art" key={`art-${selected.id}`}>
             <img
+              className="hero__art__poster"
               src={poster}
               alt={`${selected.title} gameplay`}
               width={size.width}
               height={size.height}
               fetchPriority="high"
+            />
+          </div>
+        ) : (
+          <div className="hero__art hero__art--placeholder" key={`art-${selected.id}`}>
+            <img
+              className="hero__art__mark"
+              src="/death-arc-mark.png"
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
             />
           </div>
         )}

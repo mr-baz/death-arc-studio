@@ -76,7 +76,7 @@ export default function GamePageClient({ game }: GamePageClientProps) {
             </div>
 
             <div className="detail__media">
-              {trailer && game.poster ? (
+              {trailer ? (
                 <TrailerFilm
                   src={trailer}
                   poster={game.poster}
@@ -91,7 +91,19 @@ export default function GamePageClient({ game }: GamePageClientProps) {
                   width={488}
                   height={1083}
                 />
-              ) : null}
+              ) : (
+                <div className="detail__placeholder">
+                  <img
+                    className="detail__placeholder-mark"
+                    src="/death-arc-mark.png"
+                    alt=""
+                    width={256}
+                    height={256}
+                    loading="lazy"
+                  />
+                  <p className="eyebrow">Trailer coming soon</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

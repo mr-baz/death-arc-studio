@@ -6,7 +6,7 @@ import "./fonts.css"
 import "./globals.css"
 
 const description =
-  "Death Arc Studio is an independent game studio making arcade, strategy and tower-defense games. Tic Tac Toe 2 and Lastbit are out now; six more games are on the way."
+  "Death Arc Studio is an independent game studio making arcade, strategy and tower-defense games. Tic Tac Toe 2 and Lastbit are out now; seven more games are on the way."
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://deatharc.com"),

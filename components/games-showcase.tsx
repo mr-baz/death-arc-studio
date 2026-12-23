@@ -30,7 +30,11 @@ export function GamesShowcase() {
                     height={1083}
                     loading="lazy"
                   />
-                ) : null}
+                ) : (
+                  <span className="game-card__placeholder" aria-hidden="true">
+                    <img src="/death-arc-mark.png" alt="" width={256} height={256} loading="lazy" />
+                  </span>
+                )}
                 <span className="game-card__veil" aria-hidden="true" />
                 <span className="game-card__body">
                   <span className="display game-card__title" translate="no">
