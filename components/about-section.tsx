@@ -1,33 +1,47 @@
-import { Card, CardContent } from "@/components/ui/card"
-
-const teamStats = [
-  { label: "Games", value: "8+" }
-]
+import { games } from "@/config/games"
 
 export function AboutSection() {
-  return (
-    <section id="about" className="py-20 px-4 sm:px-6 lg:px-8 bg-card">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 gap-12 items-center">
-          <div>
-            <h2 className="text-3xl md:text-4xl font-bold text-card-foreground mb-6">About Death Arc Studio</h2>
-            <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-             Crafting immersive experiences through innovative gameplay and cutting-edge technology. Join us in shaping the future of gaming!
-            </p>
-            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Our team combines years of industry experience with fresh perspectives, resulting in innovative games that
-              push creative boundaries while maintaining the highest quality standards.
-            </p>
+  const featured = games.find((game) => game.status === "Released" && game.link)
+  const stats = [
+    { value: games.length, label: "Games" },
+    { value: games.filter((game) => game.status === "Released").length, label: "Released" },
+    { value: games.filter((game) => game.status === "Coming Soon").length, label: "Coming soon" },
+  ]
 
-            <div className="grid grid-cols-2 gap-6">
-              {teamStats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className="text-3xl font-bold text-primary mb-2">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
-                </div>
-              ))}
-            </div>
+  return (
+    <section id="about" className="scroll-mt-6 bg-paper py-20 text-paper-foreground lg:py-32">
+      <div className="wrap">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
+          <div>
+            <h2 className="ts-title text-[clamp(2.5rem,5.5vw,5rem)]">About Death Arc Studio</h2>
+            <p className="mt-6 max-w-[54ch] text-pretty text-lg leading-relaxed sm:text-xl">
+              Death Arc Studio makes arcade, strategy and tower-defense games. Tic Tac Toe 2 is on
+              Google Play.
+            </p>
+            <p className="mt-4 max-w-[54ch] text-pretty text-lg leading-relaxed text-paper-muted">
+              Genres span space shoot&apos;em-ups, 3D board games, survival strategy, snake-shooter
+              roguelikes, merge and 3D physics.
+            </p>
+            {featured?.link && (
+              <a
+                className="ts-button mt-10 lg:mt-14"
+                href={featured.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Get it on Google Play</span>
+              </a>
+            )}
           </div>
+
+          <dl className="flex flex-wrap gap-x-8 gap-y-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="min-w-[5rem]">
+                <dt className="text-sm text-paper-muted">{stat.label}</dt>
+                <dd className="ts-title mt-1 text-[clamp(2.5rem,5vw,4.5rem)]">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

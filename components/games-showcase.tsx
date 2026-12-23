@@ -2,91 +2,83 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { games } from "@/config/games"
-import { VideoPopup } from "@/components/video-popup"
+import { TrailerFilm } from "@/components/trailer-film"
+
+const slate = games.filter((game) => !(game.status === "Released" && game.link))
 
 export function GamesShowcase() {
-  const [videoPopup, setVideoPopup] = useState<{ isOpen: boolean; videoUrl: string; title: string }>({
-    isOpen: false,
-    videoUrl: "",
-    title: "",
-  })
-
-  const handleLearnMore = (game: (typeof games)[0]) => {
-    if (!game.link) return
-
-    // Check if it's an external link (contains http/https or common domains)
-    const isExternalLink =
-      game.link.includes("play.google.com") ||
-      game.link.includes("store.steampowered.com") ||
-      game.link.includes("itunes.apple.com")
-
-    if (isExternalLink) {
-      // Open external link in new tab
-      window.open(game.link, "_blank", "noopener,noreferrer")
-    } else {
-      // Open video popup for internal links
-      setVideoPopup({
-        isOpen: true,
-        videoUrl: game.link,
-        title: game.title,
-      })
-    }
-  }
+  const [selectedId, setSelectedId] = useState(slate[0]?.id ?? "")
+  const selected = slate.find((game) => game.id === selectedId) ?? slate[0]
 
   return (
-    <>
-      <section id="games" className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Our Games</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover our portfolio of innovative games that blend creativity with cutting-edge technology.
-            </p>
-          </div>
+    <section id="games" className="scroll-mt-6 py-20 lg:py-32">
+      <div className="wrap">
+        <div>
+          <h2 className="ts-title text-[clamp(2.5rem,5.5vw,5rem)]">More games</h2>
+          <p className="mt-4 max-w-[48ch] text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            7 more titles from the studio. Watch a trailer or open a game.
+          </p>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {games.map((game) => (
-              <Card key={game.id} className="group hover:shadow-lg transition-all duration-300 hover:scale-105">
-                <CardHeader className="p-0">
-                  <div className="relative overflow-hidden rounded-t-lg">
-                    <img
-                      src={game.logo || "/placeholder.svg"}
-                      alt={game.title}
-                      className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                    <div className="absolute top-4 right-4">
-                      <span className="bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-medium">
-                        {game.status}
-                      </span>
+        <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+          <ul className="flex flex-col">
+            {slate.map((game) => {
+              const active = game.id === selectedId
+              return (
+                <li key={game.id}>
+                  <Link
+                    href={`/game/${game.id}`}
+                    onMouseEnter={() => setSelectedId(game.id)}
+                    onFocus={() => setSelectedId(game.id)}
+                    className="group grid grid-cols-[72px_minmax(0,1fr)] items-start gap-4 py-5 sm:gap-5 lg:grid-cols-1 lg:gap-0 lg:py-6"
+                  >
+                    {game.poster && (
+                      <img
+                        src={game.poster}
+                        alt=""
+                        width={72}
+                        height={72}
+                        loading="lazy"
+                        className="h-[72px] w-[72px] rounded object-cover lg:hidden"
+                      />
+                    )}
+                    <div>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h3
+                          className={`ts-title text-3xl transition-colors sm:text-4xl lg:text-5xl ${
+                            active ? "text-accent" : "text-foreground group-hover:text-accent"
+                          }`}
+                        >
+                          {game.title}
+                        </h3>
+                        <span className="text-sm text-muted-foreground">{game.status}</span>
+                      </div>
+                      <p className="mt-2 max-w-[54ch] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                        {game.description}
+                      </p>
                     </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <CardTitle className="text-xl">{game.title}</CardTitle>
-                  </div>
-                  <CardDescription className="text-muted-foreground mb-4">{game.description}</CardDescription>
-                  <Link href={`/game/${game.id}`}>
-                    <Button variant="outline" className="w-full bg-transparent">
-                      See More
-                    </Button>
                   </Link>
-                </CardContent>
-              </Card>
-            ))}
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="hidden lg:block">
+            <div className="sticky top-8">
+              {selected?.videos?.[0] && (
+                <TrailerFilm
+                  key={selected.id}
+                  src={selected.videos[0]}
+                  poster={selected.poster}
+                  title={selected.title}
+                  variant="stage"
+                />
+              )}
+            </div>
           </div>
         </div>
-      </section>
-
-      <VideoPopup
-        videoUrl={videoPopup.videoUrl}
-        isOpen={videoPopup.isOpen}
-        onClose={() => setVideoPopup({ isOpen: false, videoUrl: "", title: "" })}
-        title={videoPopup.title}
-      />
-    </>
+      </div>
+    </section>
   )
 }

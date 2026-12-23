@@ -1,138 +1,110 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { useState, useRef } from "react"
 import type { Game } from "@/config/games"
+import { TrailerFilm } from "@/components/trailer-film"
 
 interface GamePageClientProps {
   game: Game
 }
 
 export default function GamePageClient({ game }: GamePageClientProps) {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null)
-  const galleryRef = useRef<HTMLDivElement>(null)
-console.log(game.id);
-  const scroll = (direction: "left" | "right") => {
-    if (galleryRef.current) {
-      const scrollAmount = 300
-      if (direction === "left") {
-        galleryRef.current.scrollBy({ left: -scrollAmount, behavior: "smooth" })
-      } else {
-        galleryRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" })
-      }
-    }
-  }
+  const trailer = game.videos?.[0]
+  const playable = Boolean(game.link) && game.status === "Released"
 
   return (
-    <main className="min-h-screen bg-background">
-      {/* Header with back button */}
-      <div className="border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <Link href="/">
-            <Button variant="ghost">← Back to Games</Button>
+    <div className="min-h-screen bg-background">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-foreground"
+      >
+        Skip to content
+      </a>
+
+      <div className="pt-6">
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <Link
+            href="/"
+            className="group flex min-h-11 min-w-0 items-center gap-3"
+            aria-label="Death Arc Studio home"
+          >
+            <img
+              src="/placeholder-logo.png"
+              alt=""
+              width={44}
+              height={44}
+              className="h-[40px] w-[40px] shrink-0 sm:h-[44px] sm:w-[44px]"
+            />
+            <span
+              className="ts-title text-xl transition-colors group-hover:text-accent sm:text-3xl"
+              translate="no"
+            >
+              Death Arc Studio
+            </span>
+          </Link>
+          <Link
+            href="/#games"
+            className="inline-flex min-h-11 shrink-0 items-center text-base transition-colors hover:text-accent sm:text-lg"
+          >
+            All games
           </Link>
         </div>
       </div>
 
-      {/* Game Details Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Game Header */}
-        <div className="flex items-center gap-6 mb-8">
-          {game.logo && (
-            <img src={"../"+game.logo || "/placeholder.svg"} alt={game.title} className="w-24 h-24 object-contain" />
-          )}
+      <main id="main" className="wrap py-10 lg:py-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-16">
           <div>
-            <h1 className="text-4xl font-bold text-foreground mb-2">{game.title}</h1>
-            <div className="flex gap-4 items-center">
-              <span className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
-                {game.status}
-              </span>
-              <p className="text-lg text-muted-foreground">{game.description}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - Images and Videos */}
-          <div className="lg:col-span-2">
-
-            {/* Gallery */}
-            {game.gallery && game.gallery.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-foreground mb-4">Gallery</h2>
-                <div className="relative group">
-                  <div
-                    ref={galleryRef}
-                    className="flex gap-4 overflow-x-auto scroll-smooth pb-2 hide-scrollbar"
-                    style={{ scrollBehavior: "smooth" }}
-                  >
-                    {game.gallery.map((image, idx) => (
-                      <div
-                        key={idx}
-                        className="flex-shrink-0 cursor-pointer transition-transform hover:scale-105"
-                        onClick={() => setSelectedImage(image)}
-                      >
-                        <img
-                          src={image || "/placeholder.svg"}
-                          alt={`${game.title} gallery ${idx + 1}`}
-                          className="h-32 w-32 object-cover rounded-lg border-2 border-transparent hover:border-primary"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Videos */}
-            {game.videos && game.videos.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-foreground mb-4">Videos</h2>
-                <div className="space-y-4">
-                  {game.videos.map((video, idx) => (
-                    <div key={idx} className="w-full" style={{ aspectRatio: "1 / 1" }}>
-                      <video
-                        controls
-                        className="w-full h-full rounded-lg object-contain bg-black"
-                        poster={game.gallery?.[0]}
-                      >
-                        <source src={video} type="video/mp4" />
-                        Your browser does not support the video tag.
-                      </video>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Column - Description and Links */}
-          <div className="lg:col-span-1">
-            <div className="bg-card border border-border rounded-lg p-6 sticky top-20">
-              <h2 className="text-2xl font-bold text-foreground mb-4">About</h2>
-              <p className="text-muted-foreground mb-6 leading-relaxed">{game.fullDescription || game.description}</p>
-
-              {game.link && (
-                <a href={game.link} target="_blank" rel="noopener noreferrer">
-                  <Button className="w-full">Download Now</Button>
-                </a>
+            <div className="flex items-start gap-4">
+              {game.logo && (
+                <img
+                  src={game.logo}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="mt-1 h-14 w-14 shrink-0 rounded-lg object-contain"
+                />
               )}
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h1 className="ts-title text-[clamp(2.75rem,6.5vw,6rem)]" translate="no">
+                  {game.title}
+                </h1>
+                <span className="text-base text-muted-foreground">{game.status}</span>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+            <p className="mt-4 max-w-[56ch] text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              {game.description}
+            </p>
 
-      <style>{`
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .hide-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-    </main>
+            {trailer && game.poster && (
+              <div className="mt-8">
+                <TrailerFilm
+                  src={trailer}
+                  poster={game.poster}
+                  title={game.title}
+                  variant={game.id === "tic-tac-toe-2" ? "portrait" : "detail"}
+                />
+              </div>
+            )}
+          </div>
+
+          <aside className="h-fit lg:sticky lg:top-10">
+            <h2 className="ts-title text-3xl">About</h2>
+            <p className="mt-3 max-w-[48ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+              {game.fullDescription || game.description}
+            </p>
+            {playable && game.link && (
+              <a
+                className="ts-button mt-6 w-full sm:w-auto"
+                href={game.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Get it on Google Play</span>
+              </a>
+            )}
+          </aside>
+        </div>
+      </main>
+    </div>
   )
 }

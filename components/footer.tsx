@@ -1,54 +1,40 @@
 export function Footer() {
-  return (
-    <footer id="contact" className="bg-secondary py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <h3 className="text-xl font-bold text-secondary-foreground mb-4">Death Arc Studio</h3>
-            <p className="text-secondary-foreground/80 leading-relaxed">
-              Creating immersive gaming experiences that captivate players and push the boundaries of interactive
-              entertainment.
-            </p>
-          </div>
+  const year = new Date().getFullYear()
 
+  return (
+    <footer className="pb-10 pt-14">
+      <div className="wrap">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h4 className="text-lg font-semibold text-secondary-foreground mb-4">Quick Links</h4>
-            <ul className="space-y-2">
+            <p className="ts-title text-3xl">Death Arc Studio</p>
+            <p className="mt-2 text-muted-foreground">Arcade, strategy and tower-defense games.</p>
+          </div>
+          <nav aria-label="Elsewhere">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-base sm:text-lg">
               <li>
                 <a
-                  href="#games"
-                  className="text-secondary-foreground/80 hover:text-secondary-foreground transition-colors"
+                  href="https://www.instagram.com/deatharcstudio/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-accent"
                 >
-                  Our Games
+                  Instagram
                 </a>
               </li>
               <li>
                 <a
-                  href="#about"
-                  className="text-secondary-foreground/80 hover:text-secondary-foreground transition-colors"
+                  href="https://www.linkedin.com/company/death-arc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-accent"
                 >
-                  About Us
+                  LinkedIn
                 </a>
               </li>
             </ul>
-          </div>
-
-          <div>
-            <h4 className="text-lg font-semibold text-secondary-foreground mb-4">Connect With Us</h4>
-            <div className="flex space-x-4">
-              <a href="https://www.instagram.com/deatharcstudio/" className="text-secondary-foreground/80 hover:text-secondary-foreground transition-colors">
-                Instagram
-              </a>
-              <a href="https://www.linkedin.com/company/death-arc" className="text-secondary-foreground/80 hover:text-secondary-foreground transition-colors">
-                LinkedIn
-              </a>
-            </div>
-          </div>
+          </nav>
         </div>
-
-        <div className="border-t border-secondary-foreground/20 mt-8 pt-8 text-center">
-          <p className="text-secondary-foreground/60">© 2025 Death Arc Studio. All rights reserved.</p>
-        </div>
+        <p className="mt-10 text-sm text-muted-foreground">© {year} Death Arc Studio</p>
       </div>
     </footer>
   )

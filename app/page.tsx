@@ -6,12 +6,20 @@ import { Footer } from "@/components/footer"
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-foreground"
+      >
+        Skip to content
+      </a>
       <Header />
-      <HeroSection />
-      <GamesShowcase />
-      <AboutSection />
+      <main id="main">
+        <HeroSection />
+        <GamesShowcase />
+        <AboutSection />
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }

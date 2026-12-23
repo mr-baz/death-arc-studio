@@ -1,0 +1,17 @@
+/* Self-hosted open-licensed fonts. License: public/fonts/OFL.txt */
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/FamiljenGrotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anybody";
+  src: url("/fonts/Anybody.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-style: normal;
+  font-display: swap;
+}
