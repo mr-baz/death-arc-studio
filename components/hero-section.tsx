@@ -118,7 +118,7 @@ export function HeroSection() {
   }
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="hero__backdrop" aria-hidden="true">
         {poster && (
           <img
